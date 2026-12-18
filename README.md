@@ -1,35 +1,32 @@
-# Larry-Labs Agent Instructions
+# agent-rules
 
-A personal, reusable instruction set for Codex and other coding agents.
+Minimal, practical rules for AI coding agents. More autonomy, clear boundaries, verifiable results.
 
-This repository contains the current global `AGENTS.md` used to guide agent behavior across projects.
+为 AI 编程助手设计的精简工程规范。更多自主权，明确的安全边界，可验证的结果。
 
-## What it covers
+[AGENTS.md](./AGENTS.md) is the shared instruction file. It lets agents choose how to work while making permissions and evidence explicit.
 
-- Evidence-led investigation before implementation
-- Minimal, scoped changes
-- Honest validation and reporting
-- Secret handling and destructive-action boundaries
-- Production and external-system safety
-- Clear Chinese replies when the user writes Chinese
+## How the rules work
+
+- **Decide routine details independently.** Follow project conventions. Ask when an unresolved choice materially affects behavior, compatibility, cost, or safety.
+- **Choose the workflow to fit the task.** Use plans and subagents when they help. Keep changes small and investigate failures before retrying.
+- **Respect permissions.** Protect secrets. Require explicit authorization for destructive actions, external writes, deployments, and Git commits.
+- **Verify the outcome.** Report what was tested and what remains unknown. Distinguish a successful build from a real-device test or user acceptance.
+- **Communicate clearly.** Lead with the result, distinguish facts from assumptions, and reply in plain Chinese when the user writes Chinese.
 
 ## Install for Codex
 
-Copy `AGENTS.md` to the global Codex instruction path:
+From the repository root, copy the rules to the default global location. The command prompts before replacing an existing file.
 
 ```bash
 mkdir -p ~/.codex
-cp AGENTS.md ~/.codex/AGENTS.md
+cp -i AGENTS.md ~/.codex/AGENTS.md
 ```
 
-Start a new Codex session after updating the file so the instruction chain is loaded again.
+If you already maintain custom instructions, review the differences and merge the rules you want to keep. Start a new Codex session after updating the file.
 
-## Project-specific guidance
+## Keep global rules small
 
-Keep project commands, architecture, deployment details, and local constraints in the project repository's own `AGENTS.md`. Use Skills for repeatable workflows such as code review, frontend design, document handling, or release work.
+Keep project commands, architecture, and deployment details in each project's own `AGENTS.md`. Use skills for repeatable workflows. Add a global rule when a recurring problem warrants it, then check its effect on real tasks.
 
-## Maintenance
-
-Keep the global file concise and update it when a repeated mistake or recurring correction justifies a durable rule. Review changes against the actual Codex behavior before adopting them as defaults.
-
-See `LICENSE` for licensing information.
+Adapted from [Anbeeld/AGENTS.md](https://github.com/Anbeeld/AGENTS.md) under the [MIT License](./LICENSE).
