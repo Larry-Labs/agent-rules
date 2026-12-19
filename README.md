@@ -1,28 +1,30 @@
-# agent-rules
+<p align="center">
+  <img src="./docs/assets/agent-rules.svg" width="100%" alt="Agent Rules">
+</p>
 
-Shared engineering guidelines for AI coding agents, maintained in a single [`AGENTS.md`](./AGENTS.md).
+<p align="center"><strong>One Markdown file for consistent engineering practices across AI coding agents.</strong></p>
 
-一份可跨项目复用的 AI 编程助手工程规范。明确哪些决定可以自主做、哪些操作需要授权，以及如何用证据说明任务完成到了哪一步。
+<p align="center">
+  <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0f897b?style=flat-square"></a>
+  <a href="./AGENTS.md"><img alt="Format: AGENTS.md" src="https://img.shields.io/badge/format-AGENTS.md-316fba?style=flat-square"></a>
+  <a href="./scripts/"><img alt="Sync: Bash and PowerShell" src="https://img.shields.io/badge/sync-Bash%20%2B%20PowerShell-525b79?style=flat-square"></a>
+</p>
 
-[Read the rules](./AGENTS.md) · [Install for Codex](#install-for-codex) · [Example](#example-fixing-a-regression) · [License](./LICENSE)
+<p align="center">
+  English · <a href="./README.zh-CN.md">简体中文</a> &nbsp;|&nbsp; <a href="./AGENTS.md">Read the rules</a> · <a href="#quick-start">Quick start</a> · <a href="#other-agents">Other agents</a>
+</p>
 
-## What the rules cover
+## Why Agent Rules?
 
-Use these instructions to set consistent expectations across repositories while leaving each project in control of its architecture, tooling, and build process.
+A passing build tells you the code compiles. It says little about whether a device can record audio after waking from sleep. [Agent Rules](./AGENTS.md) gives coding agents a shared way to decide what to investigate, when to ask for permission, and how to report what they actually verified.
 
-| Decision | Expected behavior |
-| --- | --- |
-| What can the agent decide? | Follow local conventions for routine choices. Ask when ambiguity affects behavior, compatibility, security, cost, or reversibility. |
-| How much investigation is enough? | Match the investigation to the risk. Trace callers and regression risks before changing shared behavior. |
-| When should work be split? | Use subagents when independent review, specialization, or parallel work justifies the coordination cost. Verify their findings. |
-| Which actions need approval? | Obtain explicit authorization for destructive actions, external writes, deployments, and Git commits. Never expose secrets. |
-| What counts as complete? | Check the requested outcome directly. Report what passed, what failed, and what remains unverified. |
+- **Autonomy by default.** Follow project conventions for routine decisions. Bring consequential trade-offs to the user.
+- **Explicit permissions.** Ask before committing, deploying, or making destructive changes unless the user already authorized the specific action.
+- **Evidence at handoff.** Distinguish local tests, deployment, hardware checks, and user acceptance. Keep failures and untested cases visible.
 
-These instructions guide agent behavior. Enforce access restrictions separately through tool permissions, sandboxing, and repository controls.
+## Quick start
 
-## Install for Codex
-
-Review [the rules](./AGENTS.md) before applying them globally. For the default Codex directory on macOS or Linux, run the following from a fresh checkout location.
+For **Codex on macOS or Linux**, review [`AGENTS.md`](./AGENTS.md) and install it in the default global directory.
 
 ```bash
 git clone https://github.com/Larry-Labs/agent-rules.git
@@ -31,39 +33,45 @@ mkdir -p ~/.codex
 cp -i AGENTS.md ~/.codex/AGENTS.md
 ```
 
-**Already have an `AGENTS.md`?** Answer `n` at the overwrite prompt to keep your file. Compare the two versions with `diff -u ~/.codex/AGENTS.md AGENTS.md` and merge the sections you want.
+> [!NOTE]
+> Already have global instructions? Answer `n` at the overwrite prompt, then run `diff -u ~/.codex/AGENTS.md AGENTS.md` to decide what to merge.
 
-Start a new session and ask the agent to summarize which actions require approval. To verify an unmodified copy, run `cmp AGENTS.md ~/.codex/AGENTS.md`. A successful comparison produces no output.
+Start a new session. Ask *“Which actions require my approval in this project?”* to check how the agent interprets your rules.
 
-### Preview other installation targets
+## In practice
 
-The optional sync scripts detect configuration paths for multiple tools, including Claude Code and Gemini CLI. Preview the destinations before writing any files.
+**Task** — Fix audio capture after resume. Run local tests and leave the device untouched.
 
-| Environment | Preview command |
-| --- | --- |
-| macOS / Linux | `bash scripts/sync.sh --dry-run` |
-| Windows PowerShell | `.\scripts\sync.ps1 -DryRun` |
+| Stage | Example of a useful handoff |
+| :--- | :--- |
+| Reproduced | The resume test failed when the input stream reopened before the device was ready. |
+| Changed | Moved stream initialization after the device-ready signal. |
+| Verified locally | The regression test now passes. The build succeeds. |
+| Still open | Recording on hardware remains unverified. No firmware was deployed. |
 
-Review the [Bash](./scripts/sync.sh) or [PowerShell](./scripts/sync.ps1) script before syncing. A full sync can replace existing instructions across multiple tools.
+This example illustrates the reporting standard. The project’s own tests and acceptance criteria determine what counts as complete.
 
-## Example: fixing a regression
+## Other agents
 
-> A device loses its audio input after waking from sleep. Fix the regression and verify that recording resumes. Do not deploy to a device.
+The optional sync scripts copy the same rules to tool-specific files, including `CLAUDE.md` and `GEMINI.md`. Preview the destinations first.
 
-The agent can trace the resume path, make a scoped change, and run the available tests. If hardware access requires deployment, the report should make that limit explicit.
+| Platform | Preview | Options |
+| --- | --- | --- |
+| macOS / Linux | `bash scripts/sync.sh --dry-run` | [Bash](./scripts/sync.sh) |
+| Windows | `.\scripts\sync.ps1 -DryRun` | [PowerShell](./scripts/sync.ps1) |
 
-**Illustrative completion report**
+A full sync can overwrite instructions for multiple tools. Review the target list and back up any customizations before applying it.
 
-> Fixed the order in which the audio input reopens after resume. The new regression test failed before the fix and passed afterward. The build passed. Recording on physical hardware remains unverified because deployment was outside the requested scope.
+## Customization
 
-## Adapting the rules
+Keep shared engineering practices in the global file. Put build commands, architecture constraints, and hardware requirements in the project's own `AGENTS.md`. Define the outcome and acceptance criteria in each task.
 
-- **Global instructions** capture shared decisions about authorization, evidence, and communication.
-- **Project instructions** document local constraints such as supported toolchains, build commands, and hardware requirements.
-- **Task prompts** specify the desired outcome, acceptance criteria, and any actions that are out of scope.
+Instructions guide behavior. Use sandboxing, tool permissions, and repository controls to enforce access restrictions.
 
-When a recurring failure suggests a new rule, try it on a representative task and compare the results before adopting it globally.
+## Contributing
 
-## Attribution and license
+Propose a rule with a concrete failure case, the smallest wording change that addresses it, and a task that demonstrates the difference. Keep the English and Chinese guides in sync.
 
-Adapted from [Anbeeld/AGENTS.md](https://github.com/Anbeeld/AGENTS.md). Distributed under the [MIT License](./LICENSE).
+## License
+
+[MIT](./LICENSE) · Adapted from [Anbeeld/AGENTS.md](https://github.com/Anbeeld/AGENTS.md).
