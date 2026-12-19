@@ -1,32 +1,69 @@
 # agent-rules
 
-Minimal, practical rules for AI coding agents. More autonomy, clear boundaries, verifiable results.
+Shared engineering guidelines for AI coding agents, maintained in a single [`AGENTS.md`](./AGENTS.md).
 
-为 AI 编程助手设计的精简工程规范。更多自主权，明确的安全边界，可验证的结果。
+一份可跨项目复用的 AI 编程助手工程规范。明确哪些决定可以自主做、哪些操作需要授权，以及如何用证据说明任务完成到了哪一步。
 
-[AGENTS.md](./AGENTS.md) is the shared instruction file. It lets agents choose how to work while making permissions and evidence explicit.
+[Read the rules](./AGENTS.md) · [Install for Codex](#install-for-codex) · [Example](#example-fixing-a-regression) · [License](./LICENSE)
 
-## How the rules work
+## What the rules cover
 
-- **Decide routine details independently.** Follow project conventions. Ask when an unresolved choice materially affects behavior, compatibility, cost, or safety.
-- **Choose the workflow to fit the task.** Use plans and subagents when they help. Keep changes small and investigate failures before retrying.
-- **Respect permissions.** Protect secrets. Require explicit authorization for destructive actions, external writes, deployments, and Git commits.
-- **Verify the outcome.** Report what was tested and what remains unknown. Distinguish a successful build from a real-device test or user acceptance.
-- **Communicate clearly.** Lead with the result, distinguish facts from assumptions, and reply in plain Chinese when the user writes Chinese.
+Use these instructions to set consistent expectations across repositories while leaving each project in control of its architecture, tooling, and build process.
+
+| Decision | Expected behavior |
+| --- | --- |
+| What can the agent decide? | Follow local conventions for routine choices. Ask when ambiguity affects behavior, compatibility, security, cost, or reversibility. |
+| How much investigation is enough? | Match the investigation to the risk. Trace callers and regression risks before changing shared behavior. |
+| When should work be split? | Use subagents when independent review, specialization, or parallel work justifies the coordination cost. Verify their findings. |
+| Which actions need approval? | Obtain explicit authorization for destructive actions, external writes, deployments, and Git commits. Never expose secrets. |
+| What counts as complete? | Check the requested outcome directly. Report what passed, what failed, and what remains unverified. |
+
+These instructions guide agent behavior. Enforce access restrictions separately through tool permissions, sandboxing, and repository controls.
 
 ## Install for Codex
 
-From the repository root, copy the rules to the default global location. The command prompts before replacing an existing file.
+Review [the rules](./AGENTS.md) before applying them globally. For the default Codex directory on macOS or Linux, run the following from a fresh checkout location.
 
 ```bash
+git clone https://github.com/Larry-Labs/agent-rules.git
+cd agent-rules
 mkdir -p ~/.codex
 cp -i AGENTS.md ~/.codex/AGENTS.md
 ```
 
-If you already maintain custom instructions, review the differences and merge the rules you want to keep. Start a new Codex session after updating the file.
+**Already have an `AGENTS.md`?** Answer `n` at the overwrite prompt to keep your file. Compare the two versions with `diff -u ~/.codex/AGENTS.md AGENTS.md` and merge the sections you want.
 
-## Keep global rules small
+Start a new session and ask the agent to summarize which actions require approval. To verify an unmodified copy, run `cmp AGENTS.md ~/.codex/AGENTS.md`. A successful comparison produces no output.
 
-Keep project commands, architecture, and deployment details in each project's own `AGENTS.md`. Use skills for repeatable workflows. Add a global rule when a recurring problem warrants it, then check its effect on real tasks.
+### Preview other installation targets
 
-Adapted from [Anbeeld/AGENTS.md](https://github.com/Anbeeld/AGENTS.md) under the [MIT License](./LICENSE).
+The optional sync scripts detect configuration paths for multiple tools, including Claude Code and Gemini CLI. Preview the destinations before writing any files.
+
+| Environment | Preview command |
+| --- | --- |
+| macOS / Linux | `bash scripts/sync.sh --dry-run` |
+| Windows PowerShell | `.\scripts\sync.ps1 -DryRun` |
+
+Review the [Bash](./scripts/sync.sh) or [PowerShell](./scripts/sync.ps1) script before syncing. A full sync can replace existing instructions across multiple tools.
+
+## Example: fixing a regression
+
+> A device loses its audio input after waking from sleep. Fix the regression and verify that recording resumes. Do not deploy to a device.
+
+The agent can trace the resume path, make a scoped change, and run the available tests. If hardware access requires deployment, the report should make that limit explicit.
+
+**Illustrative completion report**
+
+> Fixed the order in which the audio input reopens after resume. The new regression test failed before the fix and passed afterward. The build passed. Recording on physical hardware remains unverified because deployment was outside the requested scope.
+
+## Adapting the rules
+
+- **Global instructions** capture shared decisions about authorization, evidence, and communication.
+- **Project instructions** document local constraints such as supported toolchains, build commands, and hardware requirements.
+- **Task prompts** specify the desired outcome, acceptance criteria, and any actions that are out of scope.
+
+When a recurring failure suggests a new rule, try it on a representative task and compare the results before adopting it globally.
+
+## Attribution and license
+
+Adapted from [Anbeeld/AGENTS.md](https://github.com/Anbeeld/AGENTS.md). Distributed under the [MIT License](./LICENSE).
