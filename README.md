@@ -43,6 +43,8 @@ Describe the result that should be true when the work is complete. Include the r
 
 Treat repository access, production access, and external-system access as different permissions. Require authorization for destructive actions, deployments, external writes, and commits. Protect secrets throughout the workflow.
 
+Secret detection is a warning and a safety check. Authorized local development may continue through an existing secure mechanism such as an environment variable or approved secret store. Secrets must never be printed, committed, embedded in source, placed in screenshots, or sent to an external service.
+
 ### 3. Evidence determines completion
 
 A code change, a passing build, a local test, a deployment, a real-device check, and user acceptance are different states. The final report should claim only what the available evidence establishes.
