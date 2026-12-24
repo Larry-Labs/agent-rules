@@ -2,90 +2,150 @@
   <img src="./docs/assets/agent-rules.svg" width="100%" alt="Agent Rules">
 </p>
 
-<p align="center"><strong>One Markdown file for consistent engineering practices across AI coding agents.</strong></p>
+<p align="center">
+  <strong>A compact operating model for AI-assisted software engineering.</strong><br>
+  Define the outcome. Bound the authority. Verify the work.
+</p>
 
 <p align="center">
+  <a href="./AGENTS.md"><img alt="AGENTS.md" src="https://img.shields.io/badge/instructions-AGENTS.md-316fba?style=flat-square"></a>
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0f897b?style=flat-square"></a>
-  <a href="./AGENTS.md"><img alt="Format: AGENTS.md" src="https://img.shields.io/badge/format-AGENTS.md-316fba?style=flat-square"></a>
-  <a href="./scripts/"><img alt="Sync: Bash and PowerShell" src="https://img.shields.io/badge/sync-Bash%20%2B%20PowerShell-525b79?style=flat-square"></a>
+  <a href="./scripts/"><img alt="Sync scripts" src="https://img.shields.io/badge/sync-Bash%20%2B%20PowerShell-0f897b?style=flat-square"></a>
 </p>
 
 <p align="center">
-  English · <a href="./README.zh-CN.md">简体中文</a> &nbsp;|&nbsp; <a href="./AGENTS.md">Read the rules</a> · <a href="#quick-start">Quick start</a> · <a href="#other-agents">Other agents</a>
+  <a href="./README.zh-CN.md">简体中文</a> ·
+  <a href="./AGENTS.md">Read the instruction set</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#design-principles">Design principles</a>
 </p>
 
-## Why Agent Rules?
+# Agent Rules
 
-A passing build tells you the code compiles. It says little about whether a device can record audio after waking from sleep. [Agent Rules](./AGENTS.md) gives coding agents a shared way to decide what to investigate, when to ask for permission, and how to report what they actually verified.
+<code>agent-rules</code> is a small, cross-tool instruction set for AI coding agents.
 
-- **Autonomy by default.** Follow project conventions for routine decisions. Bring consequential trade-offs to the user.
-- **Explicit permissions.** Ask before committing, deploying, or making destructive changes unless the user already authorized the specific action.
-- **Evidence at handoff.** Distinguish local tests, deployment, hardware checks, and user acceptance. Keep failures and untested cases visible.
+It defines the working agreement between an engineer and an agent:
 
-## Methodology
+- what the agent may decide independently
+- which actions require explicit authorization
+- how much evidence is required before claiming completion
+- how global, project, and task-specific instructions should work together
 
-Agent Rules is an independent synthesis of established practices for coding agents. It is informed by:
+The repository contains one canonical file, [<code>AGENTS.md</code>](./AGENTS.md), plus optional scripts for synchronizing it to other agent environments.
 
-- [OpenAI Codex prompting](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide), which emphasizes separating general instructions from task details, defining constraints, running relevant checks, and reporting evidence.
-- [OpenAI Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex), which treats a complex task as a completion contract with an outcome, verification surface, constraints, and boundaries.
-- [GitHub Copilot custom instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview), which recommends repository-aware instructions for architecture, conventions, build commands, and tests.
-- [GitHub's customization guidance](https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/customizations/comparing-customizations), which recommends keeping persistent instructions minimal and moving specialized workflows into skills or custom agents.
-- [Google Cloud's production agent guidance](https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents), which covers trajectory evaluation, permissions, observability, and staged rollout from sandbox to production.
+## Design principles
 
-The resulting approach combines outcome-based execution, layered instructions, least-privilege operations, and evidence-based verification. It is adapted for cross-tool use and reflects independent engineering judgment.
+### 1. Outcome before procedure
 
-> These references are sources of publicly documented practices. Agent Rules is not affiliated with, sponsored by, or endorsed by OpenAI, GitHub, or Google Cloud.
+Describe the result that should be true when the work is complete. Include the relevant context, boundaries, and verification surface. Leave routine implementation choices to the agent when project conventions and risk make that safe.
+
+### 2. Authority is explicit
+
+Treat repository access, production access, and external-system access as different permissions. Require authorization for destructive actions, deployments, external writes, and commits. Protect secrets throughout the workflow.
+
+### 3. Evidence determines completion
+
+A code change, a passing build, a local test, a deployment, a real-device check, and user acceptance are different states. The final report should claim only what the available evidence establishes.
+
+### 4. Instructions stay layered
+
+Keep cross-project behavior in the global file. Keep architecture, toolchains, commands, and hardware constraints in a project file. Put specialized recurring workflows in skills or task-specific instructions.
+
+### 5. Autonomy has a boundary
+
+The agent should investigate, choose reasonable approaches, recover from ordinary obstacles, and continue authorized work. It should stop when the next step requires a material decision, additional permission, or unavailable evidence.
+
+## Instruction architecture
+
+| Layer | Purpose | Typical content |
+| --- | --- | --- |
+| Global | Shared engineering behavior | authorization, security, evidence, communication |
+| Project | Repository-specific knowledge | architecture, commands, conventions, deployment |
+| Task | The current objective | desired outcome, context, boundaries, acceptance criteria |
+| Skill | A repeatable specialist workflow | reviews, frontend work, documents, releases |
+
+This separation keeps the global context small and prevents project details from becoming universal rules.
+
+## Execution model
+
+For a non-trivial task, the agent should establish four things before implementation:
+
+~~~text
+Outcome       What should be true at the end?
+Context       What existing files, systems, and constraints matter?
+Boundaries    What must remain unchanged or require authorization?
+Verification  What evidence will establish success?
+~~~
+
+The agent then investigates proportionally to risk, makes the smallest complete change, runs the strongest practical checks, and reports both verified results and remaining gaps.
 
 ## Quick start
 
-For **Codex on macOS or Linux**, review [`AGENTS.md`](./AGENTS.md) and install it in the default global directory.
+Review [<code>AGENTS.md</code>](./AGENTS.md) before installing it globally.
 
-```bash
+### Codex on macOS or Linux
+
+~~~bash
 git clone https://github.com/Larry-Labs/agent-rules.git
 cd agent-rules
 mkdir -p ~/.codex
 cp -i AGENTS.md ~/.codex/AGENTS.md
-```
+~~~
 
-> [!NOTE]
-> Already have global instructions? Answer `n` at the overwrite prompt, then run `diff -u ~/.codex/AGENTS.md AGENTS.md` to decide what to merge.
+If a global instruction file already exists, decline the overwrite prompt and compare the two files before merging:
 
-Start a new session. Ask *“Which actions require my approval in this project?”* to check how the agent interprets your rules.
+~~~bash
+diff -u ~/.codex/AGENTS.md AGENTS.md
+~~~
 
-## In practice
+Start a new session after changing global instructions.
 
-**Task** — Fix audio capture after resume. Run local tests and leave the device untouched.
+### Other agent environments
 
-| Stage | Example of a useful handoff |
-| :--- | :--- |
-| Reproduced | The resume test failed when the input stream reopened before the device was ready. |
+The optional sync scripts detect supported global instruction locations and can write the same canonical rules to tool-specific files.
+
+Preview targets before writing:
+
+~~~bash
+bash scripts/sync.sh --dry-run       # macOS / Linux
+.\scripts\sync.ps1 -DryRun           # Windows PowerShell
+~~~
+
+A full sync can replace existing instructions in multiple tools. Review the target list and back up local customizations first.
+
+## A verifiable handoff
+
+A useful completion report makes the evidence and the remaining uncertainty visible:
+
+| Stage | Example |
+| --- | --- |
+| Reproduced | Resume failed because the input stream reopened before the device was ready. |
 | Changed | Moved stream initialization after the device-ready signal. |
-| Verified locally | The regression test now passes. The build succeeds. |
-| Still open | Recording on hardware remains unverified. No firmware was deployed. |
+| Verified | The regression test and local build pass. |
+| Unverified | No firmware was deployed, so physical-device recording remains untested. |
 
-This example illustrates the reporting standard. The project’s own tests and acceptance criteria determine what counts as complete.
+The example is illustrative. Each project defines its own tests and acceptance criteria.
 
-## Other agents
+## Methodology and references
 
-The optional sync scripts copy the same rules to tool-specific files, including `CLAUDE.md` and `GEMINI.md`. Preview the destinations first.
+This project is an independent synthesis of publicly documented practices:
 
-| Platform | Preview | Options |
-| --- | --- | --- |
-| macOS / Linux | `bash scripts/sync.sh --dry-run` | [Bash](./scripts/sync.sh) |
-| Windows | `.\scripts\sync.ps1 -DryRun` | [PowerShell](./scripts/sync.ps1) |
+- **OpenAI** — outcome-oriented Codex workflows, explicit constraints, verification surfaces, and evidence-based completion. See [Codex Prompting Guide](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide) and [Using Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex).
+- **GitHub** — repository-aware instructions, scoped customizations, and moving specialized guidance into skills or custom agents. See [Customize Copilot for your project](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview) and [Comparing Copilot customizations](https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/customizations/comparing-customizations).
+- **Google Cloud** — trajectory evaluation, permissions, observability, and staged rollout for production agents. See [A developer's guide to production-ready AI agents](https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents).
 
-A full sync can overwrite instructions for multiple tools. Review the target list and back up any customizations before applying it.
-
-## Customization
-
-Keep shared engineering practices in the global file. Put build commands, architecture constraints, and hardware requirements in the project's own `AGENTS.md`. Define the outcome and acceptance criteria in each task.
-
-Instructions guide behavior. Use sandboxing, tool permissions, and repository controls to enforce access restrictions.
+The project combines these ideas with independent engineering judgment for cross-tool use. The cited companies are sources of public practices. <code>agent-rules</code> is not affiliated with, sponsored by, or endorsed by OpenAI, GitHub, or Google Cloud.
 
 ## Contributing
 
-Propose a rule with a concrete failure case, the smallest wording change that addresses it, and a task that demonstrates the difference. Keep the English and Chinese guides in sync.
+Propose a change with:
+
+1. a concrete failure mode or recurring problem
+2. the smallest rule that addresses it
+3. a representative task that can verify the effect
+
+Keep the instruction set concise. Keep the English and Simplified Chinese documentation aligned.
 
 ## License
 
-[MIT](./LICENSE) · Adapted from [Anbeeld/AGENTS.md](https://github.com/Anbeeld/AGENTS.md).
+[MIT](./LICENSE). The initial rule set was adapted from [Anbeeld/AGENTS.md](https://github.com/Anbeeld/AGENTS.md).
