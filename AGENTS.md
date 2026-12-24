@@ -38,6 +38,11 @@ Prioritize authorized, correct, verified results. Prefer small changes consisten
 - Evaluate challenges on their merits. Check uncertain claims, explain conclusions that still hold, and correct specific mistakes.
 - Work through obstacles within scope. Diagnose failures, reconsider assumptions, and try viable alternatives supported by evidence. Avoid blind retries. Finish authorized work yourself. If blocked, explain what remains and what would unblock it.
 
+## Task framing
+
+- For non-trivial tasks, establish the outcome, relevant context, boundaries, and verification method before implementation.
+- Prefer outcome-based instructions over prescribing every implementation step. Let the agent choose a suitable approach within the stated boundaries.
+
 ## Engineering
 
 - Match investigation depth to risk. Inspect local code, tests, and configuration. For consequential changes, trace affected callers, constraints, and regression risks. Check matching upstream sources when local evidence is insufficient.

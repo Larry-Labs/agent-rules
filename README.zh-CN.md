@@ -22,6 +22,20 @@
 - **关键操作明确授权。** 提交代码、部署或执行破坏性操作前，确认用户已授权该具体操作。
 - **交付结论有据可查。** 分清本地测试、部署、实机验证和用户验收，如实说明失败项和未验证的部分。
 
+## 方法论来源
+
+Agent Rules 是一套独立整理的跨工具工程规范，参考了几类公开的主流实践：
+
+- [OpenAI Codex 提示词指南](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide)，强调区分通用指令与具体任务，明确约束，执行相关检查，并报告实际证据。
+- [OpenAI Codex Goals 方法](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex)，把复杂任务看成一个完成契约，明确目标、验证依据、约束和边界。
+- [GitHub Copilot 项目指令](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview)，建议使用仓库级上下文说明架构、项目约定、构建命令和测试方法。
+- [GitHub Copilot 定制能力指南](https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/customizations/comparing-customizations)，建议保持持久化指令简洁，把专门流程放入 Skill 或 Custom Agent。
+- [Google Cloud 生产级 Agent 指南](https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents)，关注行动轨迹评估、权限控制、可观测性，以及从 Sandbox 到生产环境的分阶段发布。
+
+我们将这些实践归纳为四个原则：结果导向、分层指令、最小权限和基于证据的验证。最终内容经过独立取舍，面向多种 AI 编程工具使用。
+
+> 以上链接是公开方法论的参考来源。Agent Rules 与 OpenAI、GitHub、Google Cloud 均无隶属、赞助或官方背书关系。
+
 ## 快速开始
 
 在 **macOS 或 Linux** 上使用 **Codex** 时，先阅读 [`AGENTS.md`](./AGENTS.md)，再安装到默认全局目录。

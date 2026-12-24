@@ -22,6 +22,20 @@ A passing build tells you the code compiles. It says little about whether a devi
 - **Explicit permissions.** Ask before committing, deploying, or making destructive changes unless the user already authorized the specific action.
 - **Evidence at handoff.** Distinguish local tests, deployment, hardware checks, and user acceptance. Keep failures and untested cases visible.
 
+## Methodology
+
+Agent Rules is an independent synthesis of established practices for coding agents. It is informed by:
+
+- [OpenAI Codex prompting](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide), which emphasizes separating general instructions from task details, defining constraints, running relevant checks, and reporting evidence.
+- [OpenAI Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex), which treats a complex task as a completion contract with an outcome, verification surface, constraints, and boundaries.
+- [GitHub Copilot custom instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview), which recommends repository-aware instructions for architecture, conventions, build commands, and tests.
+- [GitHub's customization guidance](https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/customizations/comparing-customizations), which recommends keeping persistent instructions minimal and moving specialized workflows into skills or custom agents.
+- [Google Cloud's production agent guidance](https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents), which covers trajectory evaluation, permissions, observability, and staged rollout from sandbox to production.
+
+The resulting approach combines outcome-based execution, layered instructions, least-privilege operations, and evidence-based verification. It is adapted for cross-tool use and reflects independent engineering judgment.
+
+> These references are sources of publicly documented practices. Agent Rules is not affiliated with, sponsored by, or endorsed by OpenAI, GitHub, or Google Cloud.
+
 ## Quick start
 
 For **Codex on macOS or Linux**, review [`AGENTS.md`](./AGENTS.md) and install it in the default global directory.
